@@ -661,6 +661,7 @@ phase_links() {
   # the Mac setup.
   local links=(
     # ported
+    "zshenv-ubuntu:$HOME/.zshenv"
     "zshrc-ubuntu:$HOME/.zshrc"
     "vimrc-ubuntu:$HOME/.vimrc"
     "tmux.conf-ubuntu:$HOME/.tmux.conf"
