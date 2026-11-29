@@ -166,6 +166,13 @@ if [[ ! -d "$REPO_DIR" ]]; then
 fi
 [[ -f "$REPO_DIR/setup-ubuntu.sh" ]] || die "$REPO_DIR does not look like the system_files repo"
 
+# Only from the main checkout. Run from a git worktree, the dotfile links would
+# point into it and break once the worktree is removed.
+git_dir="$(git -C "$REPO_DIR" rev-parse --path-format=absolute --git-dir 2>/dev/null || true)"
+common_dir="$(git -C "$REPO_DIR" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+[[ "$git_dir" == "$common_dir" ]] \
+  || die "$REPO_DIR is a git worktree; run $(dirname "$common_dir")/setup-ubuntu.sh instead, after git pull there"
+
 # Deliberately NOT pulling when running from an existing checkout: bash reads a
 # script by byte offset as it executes, and rewriting it mid-run is asking for
 # trouble. Pull it yourself before running.
