@@ -113,6 +113,12 @@ python3-dev
 pipx
 
 
+# ---- Linting ----
+# shellcheck, the bash linter. noble ships 0.9.0 and never moves it: a newer one
+# would mean the upstream binary or snap, and apt's is enough for linting.
+shellcheck
+
+
 # ---- Build toolchain ----
 # C/C++ compile + the autotools/cmake/ninja trio, for native gems, python wheels
 # with C extensions, and embedded work.
@@ -221,7 +227,6 @@ x11vnc
 # cargo             # ditto
 
 # ---- Linting / text ----
-# shellcheck
 # yamllint
 # aspell
 # aspell-en
