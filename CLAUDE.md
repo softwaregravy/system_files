@@ -57,7 +57,7 @@ Not ported: `Brewfile`, `Brewfile.mas`, `iterm2/`, `iTerm2 State.itermexport`, `
 
 **Never run `git lfs install` on the server** — `~/.gitconfig` is a symlink into this repo, so it would dirty the working tree. The lfs filter is already in `gitconfig-ubuntu`.
 
-**Not available via apt**, installed separately by `setup-ubuntu.sh`: `mise`, `ngrok` and `google-chrome-stable` (official signed apt repos; Chrome's package owns its own `.sources` file and keyring after the first install), `starship` (`install.sh` into `~/.local/bin`), `zsh-fast-syntax-highlighting` (git clone into `~/.zsh`), `pnpm` (corepack, after mise installs node).
+**Not available via apt**, installed separately by `setup-ubuntu.sh`: `mise`, `ngrok`, `tailscale` and `google-chrome-stable` (official signed apt repos; Chrome's package owns its own `.sources` file and keyring after the first install; Tailscale updates itself through its `auto-update` pref, which the script sets on every run, and `tailscale up` stays a manual login step), `starship` (`install.sh` into `~/.local/bin`), `zsh-fast-syntax-highlighting` (git clone into `~/.zsh`), `pnpm` (corepack, after mise installs node).
 
 ## setup.sh
 

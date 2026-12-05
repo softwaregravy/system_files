@@ -360,6 +360,20 @@ add_apt_repos() {
   echo "deb [signed-by=/etc/apt/keyrings/ngrok.gpg] https://ngrok-agent.s3.amazonaws.com bookworm main" \
     | sudo tee /etc/apt/sources.list.d/ngrok.list >/dev/null
 
+  # Tailscale — not in the archive either. Same paths and the same two lines as
+  # Tailscale's own install instructions, so a box set up by hand from them
+  # gets identical files back. The .noarmor.gpg is already binary: no dearmor.
+  local ts_suite=${UBUNTU_CODENAME:-noble}
+  if [[ ! -s /usr/share/keyrings/tailscale-archive-keyring.gpg ]]; then
+    say "  adding the Tailscale signing key"
+    curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/$ts_suite.noarmor.gpg" \
+      | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null \
+      || warn "could not add the Tailscale signing key"
+  fi
+  printf '%s\n' "# Tailscale packages for ubuntu $ts_suite" \
+    "deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/ubuntu $ts_suite main" \
+    | sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
+
   # Google Chrome — not in the archive either. The package's postinst owns both
   # of these paths and rewrites them on upgrades, so this only seeds them for the
   # first install, in the same place it keeps them. A .list line or a keyring
@@ -417,7 +431,7 @@ phase_apt() {
   # (that file documents itself as covering only what plain Ubuntu ships).
   # They still have to be installed, though — adding a repo and then never
   # pulling from it is how mise silently went missing.
-  pkgs+=(mise ngrok google-chrome-stable)
+  pkgs+=(mise ngrok tailscale google-chrome-stable)
 
   # NOTE: do NOT write this as `apt-cache policy "$p" | grep -q ...`. grep -q
   # exits on first match, apt-cache takes SIGPIPE, and `pipefail` surfaces 141 —
@@ -448,6 +462,25 @@ phase_apt() {
   for hard in zsh git curl; do
     command -v "$hard" >/dev/null 2>&1 || die "$hard is still missing after apt — cannot continue"
   done
+}
+
+# Tailscale keeps itself current with its own updater rather than an
+# unattended-upgrades origin like Chrome's: one updater, so two never race for
+# the apt lock. It's a tailscaled pref, not a file, so this sets it on every
+# run; setting it when it's already on changes nothing and restarts nothing.
+phase_tailscale() {
+  step "Tailscale auto-update"
+  if ! command -v tailscale >/dev/null 2>&1; then
+    warn "tailscale is not installed — skipping auto-update"
+    return 0
+  fi
+  require_sudo
+  if sudo tailscale set --auto-update; then
+    say "  auto-update on"
+  else
+    warn "could not turn on Tailscale auto-update — 'sudo tailscale up --ssh --auto-update' sets it at login"
+  fi
+  return 0
 }
 
 # -----------------------------------------------------------------------------
@@ -1003,6 +1036,7 @@ Next steps
 
        gh auth login                                  # interactive
        ngrok config add-authtoken "\$NGROK_AUTHTOKEN"  # after step 2
+       sudo tailscale up --ssh --auto-update          # prints a login URL
 
    In the gh prompts pick SSH as the Git protocol, and upload
    ~/.ssh/id_ed25519.pub when it offers to — that registers this box with
@@ -1058,6 +1092,7 @@ else
   phase_apt
 fi
 
+soft "tailscale"    phase_tailscale
 soft "shims"        phase_shims
 soft "starship"     phase_starship
 soft "fast-syntax-highlighting" phase_fsh

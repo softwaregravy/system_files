@@ -31,8 +31,8 @@
 # WHAT IS *NOT* HERE
 #   Anything that apt doesn't ship (or ships too stale to bother with) is
 #   installed by `setup-ubuntu.sh` directly — mise, starship, pnpm/corepack,
-#   zsh-fast-syntax-highlighting, ngrok, and Google Chrome. See the last section
-#   of this file.
+#   zsh-fast-syntax-highlighting, ngrok, Tailscale and Google Chrome. See the last
+#   section of this file.
 #
 # TARGET: Ubuntu 24.04.x LTS (noble), x86_64, headless server. No GUI packages —
 # nothing here should pull Wayland or a desktop stack. The one exception is the
@@ -310,6 +310,8 @@ x11vnc
 #             — not packaged; git clone into ~/.zsh. Note this is a *different*
 #               plugin from the zsh-syntax-highlighting deb listed up top.
 #   ngrok     — official apt repo (ngrok.com), added by the script.
+#   tailscale — Tailscale's signed apt repo, added by the script, which also turns
+#               on Tailscale's own auto-update. `tailscale up` stays manual.
 #   google-chrome-stable
 #             — Google's signed apt repo, added by the script. The package then
 #               owns its own .sources file and keyring.
