@@ -93,6 +93,32 @@ For Ruby projects, `PATH_add bin` in a project's `.envrc` puts its binstubs on
 
 ---
 
+## Tailscale
+
+`setup-ubuntu.sh` installs Tailscale from its signed apt repo and turns on its
+auto-update. Logging in stays manual, once per box:
+
+```bash
+sudo tailscale up --ssh --auto-update    # prints a login URL; open it on the Mac
+```
+
+`--ssh` is what lets you in over Tailscale SSH. Ghost also offers itself as an
+exit node. That takes `--advertise-exit-node` on the line above, approval in the
+admin console, and IP forwarding, which the script doesn't set:
+
+```bash
+printf 'net.ipv4.ip_forward=1\nnet.ipv6.conf.all.forwarding=1\n' \
+  | sudo tee /etc/sysctl.d/99-ts.conf && sudo sysctl -p /etc/sysctl.d/99-ts.conf
+```
+
+```bash
+tailscale status
+tailscale debug prefs | grep -A3 AutoUpdate   # Check and Apply both true
+sudo tailscale update --yes                   # update now instead of waiting
+```
+
+---
+
 ## Things that are intentionally absent
 
 - **Neovim.** `init.vim` is in the repo but has never been linked by either

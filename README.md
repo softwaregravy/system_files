@@ -89,9 +89,10 @@ Then `y` in tmux copy-mode and `vv` in vim both land in your Mac's pasteboard.
 
 ## Notes
 
-- Four things have no apt package and are installed separately by the script:
-  **mise** and **ngrok** (official signed apt repos), **starship** (`install.sh`
-  into `~/.local/bin`), **fast-syntax-highlighting** (git clone into `~/.zsh`).
+- Six things have no apt package and are installed separately by the script:
+  **mise**, **ngrok**, **Tailscale** and **Google Chrome** (official signed apt
+  repos), **starship** (`install.sh` into `~/.local/bin`),
+  **fast-syntax-highlighting** (git clone into `~/.zsh`).
   **pnpm** comes from corepack once mise has installed node.
 - `bat` and `fd-find` install as `batcat`/`fdfind` on Debian/Ubuntu because of
   filename clashes; the script symlinks them to `bat`/`fd` in `~/.local/bin`.
