@@ -1,0 +1,22 @@
+# Ubuntu only. Becomes ~/.zshenv: the one startup file every zsh reads, login
+# or not, interactive or not (`zsh -c`, `zsh -lc`, `ssh ghost cmd`, a tmux
+# command given as one string, which tmux hands to the shell, and the scripts
+# each of them runs). A tmux command given as several arguments is exec'd
+# with no shell, so it keeps the tmux server's PATH and skips this file.
+#
+# ~/.local/bin holds claude, starship, bat and fd. Ubuntu's ~/.profile adds it
+# at login, but only bash and sh read ~/.profile, and zshrc-ubuntu adds it only
+# for interactive shells. Without this, a non-interactive zsh can't find
+# claude, and install scripts' `command -v claude` checks fail.
+#
+# Claude Code's Bash tool is the exception: its shell snapshot ends by setting
+# PATH to the claude process's own PATH, overriding this file. So its commands
+# find ~/.local/bin only when claude itself was started from a zsh (a
+# terminal, or tmux running a command), not when a service starts it directly.
+#
+# Keep this file to PATH. It runs before every zsh command, so nothing slow,
+# nothing that prints, nothing that can fail; everything else belongs in
+# zshrc-ubuntu. macOS has no sibling: there /etc/zprofile's path_helper would
+# reorder whatever this set for login shells.
+typeset -U path
+path=($HOME/.local/bin $path)

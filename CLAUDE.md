@@ -44,6 +44,7 @@ Tested on Ubuntu 24.04 "noble", x86_64, headless. Entrypoint is `setup-ubuntu.sh
 |---|---|
 | `setup-ubuntu.sh` | apt instead of Homebrew. Phases are individually fail-soft; only "not Linux", "running as root", "repo missing", "sudo failed" and "zsh/git/curl absent after apt" abort the run |
 | `aptfile-ubuntu` | The `Brewfile` analogue. One package per line, `#` comments. Names are filtered through `apt-cache show` before install so one bad name can't sink the batch |
+| `zshenv-ubuntu` | Becomes `~/.zshenv`, the one file every zsh reads, so `~/.local/bin` (claude, starship, bat, fd) is on PATH for `zsh -c`, `zsh -lc` and `ssh ghost cmd` too, not just interactive shells. Ubuntu's `~/.profile` adds it only for bash and sh. Kept to PATH: it runs before every zsh command. No macOS sibling |
 | `zshrc-ubuntu` | GNU vs BSD commands (`ls --color=auto`, `top -o %CPU`, `date +%s`, basename-only `--exclude-dir`); no `/opt/homebrew` or `/Applications` on PATH; every `eval "$(x init …)"` is guarded with `command -v` because this file is the login shell; tmux auto-attach on SSH |
 | `vimrc-ubuntu` | Headless vim has no `+clipboard`, so copy goes over **OSC 52** via the `vim-oscyank` plugin. Vim 9.1 in noble has no native OSC 52 and never will (LTS doesn't rebase vim) |
 | `tmux.conf-ubuntu` | `pbcopy` → OSC 52. `set -g set-clipboard on` is load-bearing: tmux only forwards an application's OSC 52 when the value is exactly `on`, not `external` |

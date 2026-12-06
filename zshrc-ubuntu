@@ -48,7 +48,9 @@ export NEXT_TELEMETRY_DISABLED=1
 
 # Path Configuration (consolidated)
 # ~/.local/bin is where the user-level tools live here: starship, bat, fd,
-# claude. typeset -U keeps the array deduplicated.
+# claude. zshenv-ubuntu (~/.zshenv) already puts it on PATH for every zsh;
+# it is listed again so the order below holds. typeset -U keeps the array
+# deduplicated.
 typeset -U path
 path=(
   $HOME/.local/bin
