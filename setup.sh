@@ -213,6 +213,60 @@ if [ -f "$SYSTEM_FILES_DIR/Brewfile.mas" ]; then
     || echo "brew bundle: some App Store apps failed (signed in?); continuing setup."
 fi
 
+# Codex login guard, the macOS twin of setup-ubuntu.sh's P8c. zshrc sources
+# every file in ~/.keys, so a key put there would be exported. This line keeps
+# the Codex CLI (cask "codex" in the Brewfile) on its ChatGPT sign-in, so a key
+# in the environment never moves Codex onto API billing. It goes into Codex's
+# own config.toml rather than a link to this repo: Codex writes that file itself
+# (MCP servers, trusted project paths), and through a link those would land here.
+CODEX_GUARD='forced_login_method = "chatgpt"'
+
+codex_login_guard() {
+  local cfg="$HOME/.codex/config.toml" tmp
+  if [ -L "$cfg" ]; then
+    echo "Warning: $cfg is a symlink; left alone. Make it a regular file and re-run" >&2
+    return 0
+  fi
+  # Top-level keys come before the first [table], so only those lines count.
+  if [ -f "$cfg" ] && awk -v want="$CODEX_GUARD" '
+      /^[[:space:]]*\[/ { exit }
+      { line = $0; sub(/^[[:space:]]+/, "", line); sub(/[[:space:]]*(#.*)?$/, "", line) }
+      line == want { found = 1; exit }
+      END { exit !found }' "$cfg"; then
+    echo "Codex login guard already in $cfg"
+    return 0
+  fi
+  mkdir -p "$(dirname "$cfg")"
+  tmp="$(mktemp "$cfg.XXXXXX")" || { echo "Warning: could not write $cfg" >&2; return 0; }
+  {
+    printf '%s\n' "$CODEX_GUARD"
+    # a second top-level forced_login_method would make the file invalid TOML
+    if [ -f "$cfg" ]; then
+      awk '/^[[:space:]]*\[/ { table = 1 }
+           !table && /^[[:space:]]*forced_login_method[[:space:]]*=/ { next }
+           { print }' "$cfg"
+    fi
+  } > "$tmp" && mv "$tmp" "$cfg" || { rm -f "$tmp"; echo "Warning: could not write $cfg" >&2; return 0; }
+  echo "Set $CODEX_GUARD in $cfg"
+  return 0
+}
+
+# Signing in is the one hand step, so point at it until it's done.
+codex_signin_check() {
+  local status
+  command -v codex &>/dev/null || return 0
+  status="$(env -u OPENAI_API_KEY codex login status 2>&1 || true)"
+  case "$status" in
+    *ChatGPT*) echo "Codex is signed in with ChatGPT" ;;
+    *) echo "Codex is not signed in with ChatGPT. Run: codex login, then choose Sign in with ChatGPT" ;;
+  esac
+  return 0
+}
+
+echo "Checking the Codex CLI..."
+codex_login_guard
+codex_signin_check
+
 
 # Set up language runtimes with mise (replaces pyenv, RVM, and fnm)
 echo "Setting up language runtimes with mise..."
