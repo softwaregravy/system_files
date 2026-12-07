@@ -36,13 +36,12 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-On a personal Mac, opt in to the weekly Homebrew upkeep. The shell then reminds
-you to run `/brew-sync` in Claude Code, which upgrades packages and opens a PR
-when the Brewfile changes. Skip this on a work computer.
-
-```bash
-mkdir -p ~/.config/system_files && touch ~/.config/system_files/brew-sync
-```
+`setup.sh` asks once whether to opt the Mac in to weekly Homebrew upkeep. If
+you say yes, the shell reminds you to run `/brew-sync` in Claude Code, which
+upgrades packages and opens a PR when the Brewfile changes. Answer no on a
+work computer. The answer, yes or no, is saved in
+`~/.config/system_files/brew-sync`, so later runs don't ask again. Edit that
+file to change it.
 
 # Quick Setup for a New Ubuntu Server
 

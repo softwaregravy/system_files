@@ -5,13 +5,13 @@ description: Weekly Homebrew upkeep on the Mac. Check health with brew doctor, u
 
 Weekly Homebrew upkeep, so drift is caught a week at a time instead of all at once. `check_brew_sync` in `zshrc` reminds the user at shell start when it hasn't run in a week, or when macOS has changed major version since it last ran.
 
-In the commands below, `$SF` is the system_files checkout, `${SYSTEM_FILES_DIR:-$HOME/workspace/system_files}`, and `$STAMP` is `$HOME/.config/system_files/brew-sync`. Shell state doesn't carry between commands, so write them out in each one.
+In the commands below, `$SF` is the system_files checkout, `${SYSTEM_FILES_DIR:-$HOME/workspace/system_files}`, `$OPT_IN` is `$HOME/.config/system_files/brew-sync`, and `$LAST_RUN` is `$HOME/.config/system_files/brew-sync-last-run`. Shell state doesn't carry between commands, so write them out in each one.
 
 ## 0. Which machine is this
 
 - **No `brew` on PATH** (Ghost, or any Linux box): say there's no Homebrew here and stop.
-- **Opted in** means `$STAMP` exists. Such a machine runs every step.
-- **Not opted in** (the work computer) runs steps 1 and 2 only, then says why it stopped. Its installs aren't the personal Mac's and the repo is public, so never regenerate the Brewfile or open a pull request from it. Never create `$STAMP` on it either: that file is what opts a machine in.
+- **Opted in** means `$OPT_IN` says `yes`. `setup.sh` asks once and saves the answer, yes or no. Such a machine runs every step.
+- **Not opted in** (the work computer) runs steps 1 and 2 only, then says why it stopped. Its installs aren't the personal Mac's and the repo is public, so never regenerate the Brewfile or open a pull request from it. Never write `$OPT_IN` or `$LAST_RUN` on it either: the answer is the user's, through `setup.sh` or by editing the file. If `$OPT_IN` is missing, say that `setup.sh` asks.
 
 ## 1. Check health
 
@@ -23,7 +23,7 @@ Run `brew doctor` and report only the warnings that need action, most urgent fir
 
 ## 2. Upgrade
 
-1. If step 1 found outdated Command Line Tools or Xcode, stop here until the user has fixed it. Don't write `$STAMP`, so the reminder keeps firing.
+1. If step 1 found outdated Command Line Tools or Xcode, stop here until the user has fixed it. Don't write `$LAST_RUN`, so the reminder keeps firing.
 2. Run `brew update`, then `brew outdated --verbose`. List outdated formulae and casks separately, with versions. If nothing is outdated, say so and go on to step 3.
 3. Ask once before upgrading. With the question, name any outdated cask whose upgrade would quit an app that's running, above all the terminal this session runs in, and offer to leave those out (`brew upgrade --formula`, plus the other casks by name).
 4. Run `brew upgrade`, or the narrower form the user chose.
@@ -50,5 +50,5 @@ If the diff is empty, there's no branch and no pull request.
 
 ## 5. Finish (opted-in machines only)
 
-1. Run `sw_vers -productVersion > "$HOME/.config/system_files/brew-sync"`. This resets the weekly reminder and records the macOS version that the next major upgrade is compared with. Write it whenever the run gets this far, even if the user declined the upgrades or nothing changed.
+1. Run `sw_vers -productVersion > "$HOME/.config/system_files/brew-sync-last-run"`. This resets the weekly reminder and records the macOS version that the next major upgrade is compared with. Write it whenever the run gets this far, even if the user declined the upgrades or nothing changed.
 2. Close with one line each: the doctor findings, what was upgraded, and the pull request link or "Brewfile unchanged".

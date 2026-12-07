@@ -222,19 +222,25 @@ update_brewfile() {
 
 # Weekly nudge to run /brew-sync (the Claude Code skill in this repo), so
 # Homebrew drift is caught a week at a time instead of all at once (#35).
-# Opt-in per machine: only a Mac with this stamp file gets it, so the work
-# computer, which never opts in, never does. Opt in once with:
-#   mkdir -p ~/.config/system_files && touch ~/.config/system_files/brew-sync
-# /brew-sync rewrites the stamp at the end of each run with the macOS version,
-# so a macOS major upgrade triggers it at once: that's when the Command Line
-# Tools fall behind and Homebrew starts refusing source builds.
+# Opt-in per machine: setup.sh asks once and saves yes or no in
+# ~/.config/system_files/brew-sync, so the work computer, which says no, never
+# gets it. /brew-sync writes brew-sync-last-run beside it at the end of each
+# run, holding the macOS version, so a macOS major upgrade triggers it at once:
+# that's when the Command Line Tools fall behind and Homebrew starts refusing
+# source builds.
 check_brew_sync() {
-  local stamp="$HOME/.config/system_files/brew-sync"
-  [[ -f "$stamp" ]] || return 0
+  local dir="$HOME/.config/system_files"
+  [[ -f "$dir/brew-sync" && "$(<"$dir/brew-sync")" == yes ]] || return 0
   zmodload -F zsh/stat b:zstat 2>/dev/null || return 0
   zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null || return 0
 
+  local stamp="$dir/brew-sync-last-run"
   local run_it="cd \$SYSTEM_FILES_DIR && claude /brew-sync"
+  if [[ ! -f "$stamp" ]]; then
+    echo "/brew-sync hasn't run on this Mac yet. Run it: $run_it"
+    return 0
+  fi
+
   local last_macos="$(<"$stamp")" macos
   if [[ -n "$last_macos" ]]; then
     macos="$(sw_vers -productVersion 2>/dev/null)"

@@ -213,6 +213,39 @@ if [ -f "$SYSTEM_FILES_DIR/Brewfile.mas" ]; then
     || echo "brew bundle: some App Store apps failed (signed in?); continuing setup."
 fi
 
+# Weekly Homebrew upkeep is opt-in per machine (#35). An opted-in Mac gets a
+# reminder at shell start to run /brew-sync, which upgrades packages and opens
+# a PR when the Brewfile changes. A work computer says no, so its package list
+# never goes into a PR on this public repo. Ask once and keep the answer, yes
+# or no, outside the repo: later runs read it back instead of asking again.
+# To change it, edit the file. With no terminal to ask on, nothing is saved,
+# and the next run asks.
+brew_sync_opt_in() {
+  local answer_file="$HOME/.config/system_files/brew-sync"
+  if [ -f "$answer_file" ]; then
+    echo "Weekly /brew-sync: $(cat "$answer_file") (saved in $answer_file; edit it to change)"
+    return 0
+  fi
+  echo "Weekly /brew-sync: a reminder at shell start to run it in Claude Code;"
+  echo "it upgrades Homebrew packages and opens a PR when the Brewfile changes."
+  echo -n "Opt this Mac in? Answer n on a work computer. (y/n) "
+  REPLY=""
+  if ! read -r REPLY 2>/dev/null </dev/tty; then
+    echo
+    echo "No terminal to ask on; nothing saved. The next setup run asks again."
+    return 0
+  fi
+  mkdir -p "$(dirname "$answer_file")"
+  if [ "$REPLY" = "y" ] || [ "$REPLY" = "Y" ]; then
+    echo yes > "$answer_file"
+    echo "Opted in. Open a new shell and it will remind you to run /brew-sync."
+  else
+    echo no > "$answer_file"
+    echo "Opted out. Saved in $answer_file; edit it to change."
+  fi
+}
+brew_sync_opt_in
+
 # Codex login guard, the macOS twin of setup-ubuntu.sh's P8c. zshrc sources
 # every file in ~/.keys, so a key put there would be exported. This line keeps
 # the Codex CLI (cask "codex" in the Brewfile) on its ChatGPT sign-in, so a key
