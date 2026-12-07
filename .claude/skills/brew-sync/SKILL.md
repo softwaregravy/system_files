@@ -40,7 +40,7 @@ Run `brew doctor` and report only the warnings that need action, most urgent fir
 
 `main` takes changes only through pull requests, so never commit to it.
 
-1. If an earlier one is still open (`cd "$SF" && gh pr list --state open --json headRefName,url --jq '.[] | select(.headRefName | startswith("brew-sync-")) | .url'`), link it and stop. The new diff repeats its changes. Ask the user to merge it, then run `git -C "$SF" checkout -- Brewfile Brewfile.mas` to put `main`'s copies back.
+1. If an earlier one is still open (`cd "$SF" && gh pr list --state open --json headRefName,url --jq '.[] | select(.headRefName | startswith("brew-sync-")) | .url'`), don't open another: the new diff repeats its changes. Link it, run `git -C "$SF" checkout -- Brewfile Brewfile.mas` to put `main`'s copies back, and go on to step 5. Once it's merged, the next run picks up anything it left out.
 2. `git -C "$SF" switch -c brew-sync-$(date +%F)`. Add the time to the name if that branch already exists.
 3. Commit `Brewfile` and `Brewfile.mas` with the message `Update Brewfile from the Mac`, then `git -C "$SF" push -u origin HEAD`.
 4. `cd "$SF" && gh pr create` with that title and the added and removed lists in the body. Don't pass `--base`. Never merge it: the user merges every pull request.
