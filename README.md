@@ -36,6 +36,13 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
+`setup.sh` asks once whether to opt the Mac in to weekly Homebrew upkeep. If
+you say yes, the shell reminds you to run `/brew-sync` in Claude Code, which
+upgrades packages and opens a PR when the Brewfile changes. Answer no on a
+work computer. The answer, yes or no, is saved in
+`~/.config/system_files/brew-sync`, so later runs don't ask again. Edit that
+file to change it.
+
 # Quick Setup for a New Ubuntu Server
 
 `setup.sh` is macOS-only (Homebrew, `xcode-select`, `defaults`, mas). On Ubuntu

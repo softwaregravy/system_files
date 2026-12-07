@@ -216,8 +216,8 @@ preexec () {
     esac
 }
 
-# (update_brewfile / check_brewfile_update lived here on macOS — dropped, along
-# with their BSD `stat -f %m`. Nothing on this box has a Homebrew to dump.)
+# (update_brewfile / check_brew_sync live here on macOS — dropped. Nothing on
+# this box has a Homebrew to dump or upgrade.)
 
 # ZSH Plugin and completion setup
 # Ubuntu's zsh already compiles /usr/share/zsh/vendor-completions,

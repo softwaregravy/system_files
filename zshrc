@@ -220,17 +220,44 @@ update_brewfile() {
     echo "Brewfile updated at $SYSTEM_FILES_DIR/Brewfile (+ Brewfile.mas)"
 }
 
-check_brewfile_update() {
-  local brewfile="$SYSTEM_FILES_DIR/Brewfile"
-  local week_in_seconds=$((60*60*24*7))
+# Weekly nudge to run /brew-sync (the Claude Code skill in this repo), so
+# Homebrew drift is caught a week at a time instead of all at once (#35).
+# Opt-in per machine: setup.sh asks once and saves yes or no in
+# ~/.config/system_files/brew-sync, so the work computer, which says no, never
+# gets it. /brew-sync writes brew-sync-last-run beside it at the end of each
+# run, holding the macOS version, so a macOS major upgrade triggers it at once:
+# that's when the Command Line Tools fall behind and Homebrew starts refusing
+# source builds.
+check_brew_sync() {
+  local dir="$HOME/.config/system_files"
+  [[ -f "$dir/brew-sync" && "$(<"$dir/brew-sync")" == yes ]] || return 0
+  zmodload -F zsh/stat b:zstat 2>/dev/null || return 0
+  zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null || return 0
 
-  # Check if file exists and is older than a week
-  if [[ -f "$brewfile" && $(($(date +%s) - $(stat -f %m "$brewfile"))) -gt $week_in_seconds ]]; then
-    echo "Brewfile hasn't been updated in over a week. Update it now with update_brewfile"
+  local stamp="$dir/brew-sync-last-run"
+  local run_it="cd \$SYSTEM_FILES_DIR && claude /brew-sync"
+  if [[ ! -f "$stamp" ]]; then
+    echo "/brew-sync hasn't run on this Mac yet. Run it: $run_it"
+    return 0
+  fi
+
+  local last_macos="$(<"$stamp")" macos
+  if [[ -n "$last_macos" ]]; then
+    macos="$(sw_vers -productVersion 2>/dev/null)"
+    if [[ -n "$macos" && "${macos%%.*}" != "${last_macos%%.*}" ]]; then
+      echo "macOS is now $macos; /brew-sync last ran on $last_macos. Run it before upgrading anything: $run_it"
+      return 0
+    fi
+  fi
+
+  local -a mtime
+  zstat -A mtime +mtime "$stamp" 2>/dev/null || return 0
+  if (( EPOCHSECONDS - mtime[1] > 7*24*60*60 )); then
+    echo "/brew-sync hasn't run in over a week. Run it: $run_it"
   fi
 }
 
-check_brewfile_update
+check_brew_sync
 
 # ZSH Plugin and completion setup
 if type brew &>/dev/null; then
