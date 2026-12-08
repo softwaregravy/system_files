@@ -166,15 +166,6 @@ _claude_h() { _claude_ask --model haiku "$*"; }
 alias q='noglob _claude_q'
 alias h='noglob _claude_h'
 
-# No RUBY_CONFIGURE_OPTS block here any more. mise installs a precompiled Ruby
-# that carries its own OpenSSL, so Ruby's TLS is patched only when a newer Ruby
-# is installed. Check with
-#   ruby -ropenssl -e 'puts OpenSSL::OPENSSL_LIBRARY_VERSION'
-# If mise ever compiles a Ruby instead, ruby-build finds Homebrew's OpenSSL or
-# builds its own. The old block ran brew twice on every shell start, and
-# complained at each one once `brew autoremove` took openssl@3, which nothing
-# in the Brewfile needs.
-
 # Starship prompt (replaces zshrc.cmdprompt)
 eval "$(starship init zsh)"
 
