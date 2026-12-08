@@ -193,7 +193,7 @@ alias h='noglob _claude_h'
 # Ruby's TLS is patched only when a newer Ruby is installed. Check with
 #   ruby -ropenssl -e 'puts OpenSSL::OPENSSL_LIBRARY_VERSION'
 # If mise ever compiles a Ruby instead, ruby-build finds libssl-dev through
-# pkg-config on its own. The macOS block shells out to brew on every shell start.
+# pkg-config on its own.
 
 # Starship prompt (replaces zshrc.cmdprompt)
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"

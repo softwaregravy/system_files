@@ -304,10 +304,6 @@ codex_signin_check
 # Set up language runtimes with mise (replaces pyenv, RVM, and fnm)
 echo "Setting up language runtimes with mise..."
 if command -v mise &>/dev/null; then
-  # Help ruby-build find OpenSSL when compiling Ruby (mirrors zshrc).
-  if brew list openssl@3 &>/dev/null; then
-    export RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix openssl@3)"
-  fi
   # Honor idiomatic version files (.ruby-version / .node-version / .nvmrc /
   # .python-version). Modern mise ignores these by default — without this,
   # `cd` into a project with a .ruby-version would NOT auto-switch ruby.
